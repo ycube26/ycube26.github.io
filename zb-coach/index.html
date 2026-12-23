@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZB Coach — ZBLL &amp; ZBLS Trainer</title>
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">ZB</div>
+      <div>
+        <h1>ZB Coach</h1>
+        <p class="subtitle">ZBLL (493) · ZBLS (305) · Web Trainer</p>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Views">
+      <button class="tab-btn active" data-tab="zbll-trainer" role="tab">ZBLL Trainer</button>
+      <button class="tab-btn" data-tab="zbls-trainer" role="tab">ZBLS Trainer</button>
+      <button class="tab-btn" data-tab="zbll-catalog" role="tab">ZBLL Catalog <span id="tab-zbll-count">(493)</span></button>
+      <button class="tab-btn" data-tab="zbls-catalog" role="tab">ZBLS Catalog <span id="tab-zbls-count">(305)</span></button>
+      <button class="tab-btn" data-tab="dashboard" role="tab">Dashboard</button>
+    </nav>
+
+    <div class="header-pills">
+      <span id="hdr-learned" class="badge badge-normal">0 / 798 Learned</span>
+      <span id="hdr-streak" class="badge badge-ok">Streak: 0 d</span>
+    </div>
+  </header>
+
+  <!-- TAB 1: TRAINER -->
+  <main id="view-trainer" class="trainer-layout">
+    <aside class="panel filter-rail">
+      <div class="field-group">
+        <div class="field-header">
+          <span id="trainer-groups-label" class="label-sm">ZBLL Sets</span>
+          <div class="inline-actions">
+            <button id="groups-all-btn" class="btn btn-sm btn-ghost" type="button">All</button>
+            <button id="groups-clear-btn" class="btn btn-sm btn-ghost" type="button">Clear</button>
+          </div>
+        </div>
+        <div id="trainer-groups" class="checkbox-grid"></div>
+      </div>
+
+      <div class="field-group">
+        <label id="trainer-subgroup-label" class="label-sm" for="trainer-subgroup">COLL Subgroup</label>
+        <select id="trainer-subgroup" class="select">
+          <option value="">All subgroups</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="label-sm" for="trainer-status">Mastery Filter</label>
+        <select id="trainer-status" class="select">
+          <option value="">All statuses</option>
+          <option value="weak">Weak</option>
+          <option value="learning">Learning</option>
+          <option value="new">New</option>
+          <option value="mastered">Mastered</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="label-sm" for="trainer-order">Selection Order</label>
+        <select id="trainer-order" class="select">
+          <option value="weighted">Weakness-Weighted</option>
+          <option value="random">Random</option>
+          <option value="sequential">Sequential</option>
+        </select>
+      </div>
+
+      <label class="check-row">
+        <input id="trainer-random-auf" type="checkbox">
+        <span>Random pre-AUF (U / U' / U2)</span>
+      </label>
+
+      <div class="pool-row">
+        <span id="trainer-pool-readout" class="muted-sm">Matching cases: —</span>
+        <button id="trainer-apply-btn" class="btn btn-primary" type="button">Apply &amp; Next</button>
+      </div>
+    </aside>
+
+    <section class="panel drill-stage">
+      <div id="trainer-error" class="error-banner hidden" role="alert"></div>
+
+      <div class="scramble-card">
+        <div class="field-header">
+          <div class="inline-actions">
+            <span class="label-sm">Setup Scramble</span>
+            <span id="drill-auf-badge" class="badge badge-inverse hidden"></span>
+          </div>
+          <div class="inline-actions">
+            <span id="drill-move-count" class="muted-sm mono"></span>
+            <button id="copy-setup-btn" class="btn btn-sm btn-ghost" type="button">Copy</button>
+          </div>
+        </div>
+        <div id="drill-scramble" class="scramble-text mono">Loading case…</div>
+      </div>
+
+      <div class="timer-card">
+        <div>
+          <span class="metric-label">Execution Timer</span>
+          <div id="drill-timer" class="timer-value mono">0.00s</div>
+        </div>
+        <div class="inline-actions">
+          <button id="drill-timer-toggle" class="btn btn-secondary" type="button">Start (Space)</button>
+          <button id="drill-timer-reset" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="reveal-card">
+        <div class="reveal-header">
+          <button id="reveal-btn" class="btn btn-secondary" type="button">Show Solution (R)</button>
+          <div id="case-meta-badges" class="inline-actions"></div>
+        </div>
+
+        <div id="solution-area" class="solution-area hidden">
+          <div class="solution-grid">
+            <div class="diagram-tile">
+              <img id="drill-image" src="" alt="ZB case diagram">
+            </div>
+
+            <div class="solution-details">
+              <div class="case-title-row">
+                <h2 id="drill-case-name"></h2>
+                <span id="drill-status-badge" class="badge">new</span>
+              </div>
+
+              <div class="mini-stats">
+                <span>Success: <strong id="drill-success-rate" class="mono">—</strong></span>
+                <span>Attempts: <strong id="drill-attempts" class="mono">0</strong></span>
+                <span>Avg: <strong id="drill-avg-time" class="mono">—</strong></span>
+                <span>Weakness: <strong id="drill-weakness" class="mono">—</strong></span>
+              </div>
+
+              <div class="conf-row">
+                <span class="label-sm">Confidence:</span>
+                <div id="drill-stars" class="stars" role="group" aria-label="Confidence rating"></div>
+              </div>
+
+              <div class="field-group">
+                <span class="label-sm">Algorithms (click to set preferred)</span>
+                <div id="drill-algs" class="alg-list"></div>
+              </div>
+
+              <div class="custom-alg-box">
+                <div class="field-group">
+                  <label class="label-sm" for="drill-custom-alg">Custom Algorithm (overrides preferred)</label>
+                  <input id="drill-custom-alg" class="input mono" type="text" placeholder="e.g., (R U R' U') R' F R F'">
+                </div>
+                <div class="field-group">
+                  <label class="label-sm" for="drill-notes">Recognition / Execution Notes</label>
+                  <input id="drill-notes" class="input" type="text" placeholder="Optional recognition cue…">
+                </div>
+                <button id="drill-save-prefs-btn" class="btn btn-sm btn-secondary" type="button">Save Alg &amp; Notes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drill-actions">
+        <button id="btn-pass" class="btn btn-pass" type="button">Pass (1)</button>
+        <button id="btn-fail" class="btn btn-fail" type="button">Fail (2)</button>
+        <button id="btn-next" class="btn btn-secondary" type="button">Next (→)</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB: CATALOG BROWSER (ZBLL / ZBLS) -->
+  <section id="view-catalog" class="page-wrap hidden">
+    <div class="panel">
+      <div class="field-header">
+        <h2 id="cat-heading">ZBLL Catalog</h2>
+        <span id="cat-count" class="muted-sm">0 cases</span>
+      </div>
+      <div class="catalog-filters">
+        <select id="cat-group" class="select">
+          <option value="all">All Sets / Categories</option>
+        </select>
+        <select id="cat-subgroup" class="select">
+          <option value="all">All Subgroups</option>
+        </select>
+        <select id="cat-status" class="select">
+          <option value="all">All Statuses</option>
+          <option value="new">New</option>
+          <option value="learning">Learning</option>
+          <option value="weak">Weak</option>
+          <option value="mastered">Mastered</option>
+        </select>
+        <input id="cat-search" class="input" type="search" placeholder="Search case, set, alg, or notes…">
+      </div>
+      <div id="cat-grid" class="catalog-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DASHBOARD -->
+  <section id="view-dashboard" class="page-wrap hidden">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="metric-label">Learned / Mastered</span>
+        <span id="dash-learned" class="stat-value mono">0 / 798</span>
+        <span id="dash-mastered-sub" class="muted-sm">0 mastered</span>
+      </div>
+      <div class="stat-card">
+        <span class="metric-label">Overall Accuracy</span>
+        <span id="dash-accuracy" class="stat-value mono">0%</span>
+        <span id="dash-attempts-sub" class="muted-sm">0 attempts</span>
+      </div>
+      <div class="stat-card">
+        <span class="metric-label">Global Avg Time</span>
+        <span id="dash-avg-time" class="stat-value mono">—</span>
+        <span id="dash-weak-sub" class="muted-sm">0 weak cases</span>
+      </div>
+      <div class="stat-card">
+        <span class="metric-label">Daily Streak</span>
+        <span id="dash-streak" class="stat-value mono">0 d</span>
+        <span class="muted-sm">Consecutive practice days</span>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <h2>ZBLL Sets</h2>
+        <div id="dash-zbll-bars" class="progress-bars"></div>
+      </div>
+      <div class="panel">
+        <h2>ZBLS Categories</h2>
+        <div id="dash-zbls-bars" class="progress-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="field-header">
+        <h2>Weakness Analysis (40% Acc · 30% Speed · 20% Consistency · 10% Recency)</h2>
+        <div class="inline-actions">
+          <button id="dash-drill-weak-zbll-btn" class="btn btn-primary" type="button">Drill Weak ZBLL</button>
+          <button id="dash-drill-weak-zbls-btn" class="btn btn-secondary" type="button">Drill Weak ZBLS</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Set</th>
+              <th>Weakness</th>
+              <th>Accuracy</th>
+              <th>Avg Time</th>
+              <th>Attempts</th>
+              <th>Last Practiced</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="dash-weak-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="static-storage-panel" class="panel hidden">
+      <div class="field-header">
+        <div>
+          <h2>Browser Progress Backup</h2>
+          <p class="muted-sm">Progress is saved locally in your browser. Export JSON to back up or move across devices.</p>
+        </div>
+        <div class="inline-actions">
+          <button id="static-export-btn" class="btn btn-sm btn-secondary" type="button">Export JSON</button>
+          <button id="static-import-btn" class="btn btn-sm btn-secondary" type="button">Import JSON</button>
+          <input id="static-import-file" type="file" accept="application/json,.json" hidden>
+          <button id="static-reset-btn" class="btn btn-sm btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE DETAIL MODAL -->
+  <div id="case-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="field-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" class="btn btn-sm btn-ghost" type="button">Close</button>
+      </div>
+      <div class="solution-grid">
+        <div class="diagram-tile">
+          <img id="modal-image" src="" alt="ZB case diagram">
+        </div>
+        <div class="solution-details">
+          <div class="inline-actions">
+            <span id="modal-type-badge" class="badge badge-normal"></span>
+            <span id="modal-status-badge" class="badge"></span>
+          </div>
+          <div class="conf-row">
+            <span class="label-sm">Confidence:</span>
+            <div id="modal-stars" class="stars"></div>
+          </div>
+          <div class="field-group">
+            <span class="label-sm">Algorithms (click to prefer)</span>
+            <div id="modal-algs" class="alg-list"></div>
+          </div>
+          <div class="field-group">
+            <label class="label-sm" for="modal-custom-alg">Custom Algorithm</label>
+            <input id="modal-custom-alg" class="input mono" type="text" placeholder="Optional override…">
+          </div>
+          <div class="field-group">
+            <label class="label-sm" for="modal-notes">Notes</label>
+            <input id="modal-notes" class="input" type="text" placeholder="Recognition cue…">
+          </div>
+          <div id="modal-error" class="error-banner hidden"></div>
+          <div class="inline-actions">
+            <button id="modal-save-btn" class="btn btn-secondary" type="button">Save Changes</button>
+            <button id="modal-drill-btn" class="btn btn-primary" type="button">Drill This Case</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>window.ZB_STATIC_MODE = true;</script>
+  <script src="static/static_api.js"></script>
+  <script src="static/app.js"></script>
+</body>
+</html>
