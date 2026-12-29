@@ -4,16 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YC's Cubing Tools</title>
+  <link rel="icon" type="image/jpeg" href="logo.jpg">
   <style>
     body { font-family: system-ui, sans-serif; max-width: 900px; margin: 4rem auto; padding: 0 1.25rem; background: #0f172a; color: #e2e8f0; }
     a { color: #38bdf8; text-decoration: none; font-weight: 600; }
     a:hover { text-decoration: underline; }
+    .site-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .site-header h1 { margin: 0; }
+    .site-logo { width: 76px; height: 76px; border-radius: 14px; border: 1px solid #334155; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); flex-shrink: 0; object-fit: cover; display: block; }
     .intro { color: #cbd5e1; line-height: 1.6; margin: 0.5rem 0 1.5rem; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; margin-top: 1.25rem; }
   </style>
 </head>
 <body>
-  <h1>YC's Cubing Tools</h1>
+  <header class="site-header">
+    <img class="site-logo" src="logo.jpg" alt="YC's Cubing Tools logo" width="76" height="76" fetchpriority="high">
+    <h1>YC's Cubing Tools</h1>
+  </header>
   <p class="intro">This website provides Rubik's Cube training and practice tools that I designed myself, covering areas such as ZB algorithms, FMC, and more. I built them because existing tools did not quite meet my needs, so I designed alternatives that I think work better. I share them here in the hope that they will also help other cubers practicing these skills.</p>
   <div class="card">
     <h2><a href="zb-coach/">ZB Coach — ZBLL/PLL &amp; ZBLS Trainer →</a></h2>
