@@ -89,8 +89,17 @@
 
   const IS_STATIC = Boolean(window.ZB_STATIC_MODE && window.ZBStaticAPI);
 
-  function assetUrl(relPath) {
-    return IS_STATIC ? relPath : `/${relPath}`;
+  function diagramDataUri(item, algOverride) {
+    if (!window.ZBCubeSVG || !item) return "";
+    const candidates = [algOverride, item.active_alg, item.algorithms?.[0]].filter(Boolean);
+    for (const alg of candidates) {
+      try {
+        return window.ZBCubeSVG.renderCaseDataUri(item.type, alg);
+      } catch (_err) {
+        // Try fallback algorithm if an override fails to parse.
+      }
+    }
+    return "";
   }
 
   async function apiJson(url, options) {
@@ -337,7 +346,7 @@
       <span class="badge">${escapeHtml(c.subgroup)}</span>
     `;
 
-    els.drillImage.src = assetUrl(c.image);
+    els.drillImage.src = diagramDataUri(c, c.active_alg);
     els.drillImage.alt = c.name;
     els.drillCaseName.textContent = c.name;
     els.drillStatusBadge.textContent = c.metrics.status;
@@ -511,7 +520,7 @@
         const stars = "★".repeat(item.progress.confidence || 0) + "☆".repeat(5 - (item.progress.confidence || 0));
         card.innerHTML = `
           <div class="case-card-top">
-            <div class="case-thumb"><img src="${escapeHtml(assetUrl(item.image))}" alt="${escapeHtml(item.name)}" loading="lazy"></div>
+            <div class="case-thumb"><img src="${escapeHtml(diagramDataUri(item, item.algorithms[0]))}" alt="${escapeHtml(item.name)}" loading="lazy"></div>
             <div>
               <div class="case-card-title">${escapeHtml(item.name)}</div>
               <div class="muted-sm">${escapeHtml(item.subgroup)}</div>
@@ -537,7 +546,8 @@
   function openCaseModal(item) {
     state.modalCase = item;
     els.modalTitle.textContent = item.name;
-    els.modalImage.src = assetUrl(item.image);
+    els.modalImage.src = diagramDataUri(item, item.active_alg);
+    els.modalImage.alt = item.name;
     els.modalTypeBadge.textContent = `${item.type} · ${item.subgroup}`;
     els.modalStatusBadge.textContent = item.metrics.status;
     els.modalStatusBadge.className = `badge badge-${item.metrics.status}`;

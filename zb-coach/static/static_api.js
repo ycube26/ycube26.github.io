@@ -557,7 +557,6 @@
           group: c.group,
           subgroup: c.subgroup,
           name: c.name,
-          image: c.image,
           attempts: prog.attempts,
           success_rate: metrics.success_rate,
           avg_time_ms: metrics.avg_time_ms,
